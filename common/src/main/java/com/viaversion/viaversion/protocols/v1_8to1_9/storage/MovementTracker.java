@@ -22,8 +22,23 @@ import com.viaversion.viaversion.api.connection.StorableObject;
 public class MovementTracker implements StorableObject {
     private static final long IDLE_PACKET_DELAY = 50L; // Update every 50ms (20tps)
     private static final long IDLE_PACKET_LIMIT = 20; // Max 20 ticks behind
+    private static final int DEATH_MOVEMENT_PACKETS = 20; // Length of the death animation in ticks
     private long nextIdlePacket;
     private boolean ground;
+    private boolean movementReceivedThisTick;
+    private boolean teleportAccepted;
+    private boolean playerRecreated;
+    private int deathMovementPackets = -1; // -1 while alive
+
+    public void markMovementReceived() {
+        this.movementReceivedThisTick = true;
+    }
+
+    public boolean endClientTick() {
+        final boolean receivedMovement = this.movementReceivedThisTick;
+        this.movementReceivedThisTick = false;
+        return receivedMovement;
+    }
 
     public void incrementIdlePacket() {
         // Notify of next update
@@ -41,5 +56,46 @@ public class MovementTracker implements StorableObject {
 
     public void setGround(boolean ground) {
         this.ground = ground;
+    }
+
+    public void acceptTeleport() {
+        this.teleportAccepted = true;
+    }
+
+    public void handleOnGround(final boolean onGround) {
+        if (!this.teleportAccepted) { // ignore the status in teleport accepts
+            this.ground = onGround;
+            return;
+        }
+
+        this.teleportAccepted = false;
+        if (this.playerRecreated) {
+            this.playerRecreated = false;
+            this.ground = onGround;
+        }
+    }
+
+    public void handleRespawn() {
+        this.playerRecreated = true;
+        this.setDead(false);
+    }
+
+    public void setDead(boolean dead) {
+        if (!dead) {
+            this.deathMovementPackets = -1;
+        } else if (this.deathMovementPackets == -1) {
+            this.deathMovementPackets = 0;
+        }
+    }
+
+    public boolean countMovement() {
+        if (this.deathMovementPackets == -1) {
+            return true;
+        }
+        if (this.deathMovementPackets < DEATH_MOVEMENT_PACKETS) {
+            this.deathMovementPackets++;
+            return true;
+        }
+        return false;
     }
 }

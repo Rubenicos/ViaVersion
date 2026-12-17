@@ -32,6 +32,9 @@ import com.viaversion.viaversion.protocols.v1_20to1_20_2.packet.ClientboundConfi
 import com.viaversion.viaversion.protocols.v1_20to1_20_2.packet.ClientboundPackets1_20_2;
 import com.viaversion.viaversion.protocols.v1_21to1_21_2.packet.ClientboundPackets1_21_2;
 import com.viaversion.viaversion.protocols.v1_9_1to1_9_3.packet.ClientboundPackets1_9_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundConfigurationPackets26_4;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
+import com.viaversion.viaversion.protocols.v26_3to26_4.rewriter.CommandRewriter26_4;
 import com.viaversion.viaversion.rewriter.AttributeRewriter;
 import com.viaversion.viaversion.rewriter.RecipeDisplayRewriter;
 import com.viaversion.viaversion.rewriter.SoundRewriter;
@@ -84,6 +87,14 @@ final class RegistryRegistrations {
         ctx.clientbound(ClientboundPackets1_14.SOUND_ENTITY, sr::registerSound, PacketBound.ADDED_AT_MIN);
     }
 
+    static <CU extends ClientboundPacketType> void registerNamedSound1_10(final RegistrationContext<CU, ?> ctx) {
+        ctx.clientbound(ClientboundPackets1_9_3.CUSTOM_SOUND, new SoundRewriter<>(ctx.protocol())::registerNamedSound, PacketBound.REMOVED_AT_MAX);
+    }
+
+    static <CU extends ClientboundPacketType> void registerStopSound1_14(final RegistrationContext<CU, ?> ctx) {
+        ctx.clientbound(ClientboundPackets1_14.STOP_SOUND, new SoundRewriter<>(ctx.protocol())::registerStopSound);
+    }
+
     static <CU extends ClientboundPacketType> void registerSounds1_19_3(final RegistrationContext<CU, ?> ctx) {
         final SoundRewriter<CU> sr = new SoundRewriter<>(ctx.protocol());
         ctx.clientbound(ClientboundPackets1_19_3.SOUND, sr::registerSound1_19_3);
@@ -95,6 +106,15 @@ final class RegistryRegistrations {
         if ((ctx.protocol().getMappingData() != null && !Mappings.isIntIdIdentity(ctx.protocol().getMappingData().getArgumentTypeMappings()))
             || ctx.protocol().getRegistryDataRewriter() != null) {
             ctx.clientbound(ClientboundPackets1_19_3.COMMANDS, new CommandRewriter1_19_4<>(ctx.protocol())::registerDeclareCommands1_19);
+        }
+    }
+
+    static <CU extends ClientboundPacketType> void registerCommands26_4(final RegistrationContext<CU, ?> ctx) {
+        if ((ctx.protocol().getMappingData() != null && !Mappings.isIntIdIdentity(ctx.protocol().getMappingData().getArgumentTypeMappings()))
+            || ctx.protocol().getRegistryDataRewriter() != null) {
+            final CommandRewriter26_4<CU> commandRewriter = new CommandRewriter26_4<>(ctx.protocol());
+            ctx.clientbound(ClientboundPackets26_4.COMMANDS, commandRewriter::registerDeclareCommands1_19);
+            ctx.clientbound(ClientboundConfigurationPackets26_4.COMMANDS, commandRewriter::registerDeclareCommands1_19, PacketBound.ADDED_AT_MIN);
         }
     }
 

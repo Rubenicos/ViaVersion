@@ -66,6 +66,7 @@ public class AbstractViaConfig extends Config implements ViaVersionConfig {
     private int pistonReplacementId;
     private boolean chunkBorderFix;
     private boolean autoTeam;
+    private String autoTeamName;
     private BlockedProtocolVersions blockedProtocolVersions;
     private String blockedDisconnectMessage;
     private boolean logBlockedJoins;
@@ -95,12 +96,17 @@ public class AbstractViaConfig extends Config implements ViaVersionConfig {
     private boolean translateOcelotToCat;
     private boolean enforceSecureChat;
     private boolean handleInvalidItemCount;
+    private boolean backupNestedItems;
     private boolean cancelBlockSounds;
     private boolean hideScoreboardNumbers;
     private boolean fix1_21PlacementRotation;
     private boolean cancelSwingInInventory;
     private int maxErrorLength;
     private boolean use1_8HitboxMargin;
+    private boolean validate1_8EntityStatusBits;
+    private boolean emulateNegativeJumpBoost;
+    private boolean ignore1_20_5To1_21_4ClickItems;
+    private boolean emulate26_3BiomeZoom;
     private boolean sendPlayerDetails;
     private boolean sendServerDetails;
 
@@ -143,6 +149,7 @@ public class AbstractViaConfig extends Config implements ViaVersionConfig {
         pistonReplacementId = getInt("replacement-piston-id", 0);
         chunkBorderFix = getBoolean("chunk-border-fix", false);
         autoTeam = getBoolean("auto-team", true);
+        autoTeamName = getString("auto-team-name", "viaversion");
         blockedProtocolVersions = loadBlockedProtocolVersions();
         blockedDisconnectMessage = getString("block-disconnect-msg", "You are using an unsupported Minecraft version!");
         reloadDisconnectMessage = getString("reload-disconnect-msg", "Server reload, please rejoin!");
@@ -172,11 +179,16 @@ public class AbstractViaConfig extends Config implements ViaVersionConfig {
         translateOcelotToCat = getBoolean("translate-ocelot-to-cat", true);
         enforceSecureChat = getBoolean("enforce-secure-chat", false);
         handleInvalidItemCount = getBoolean("handle-invalid-item-count", false);
+        backupNestedItems = getBoolean("backup-nested-items", false);
         cancelBlockSounds = getBoolean("cancel-block-sounds", true);
         hideScoreboardNumbers = getBoolean("hide-scoreboard-numbers", false);
         fix1_21PlacementRotation = getBoolean("fix-1_21-placement-rotation", true);
         cancelSwingInInventory = getBoolean("cancel-swing-in-inventory", true);
         use1_8HitboxMargin = getBoolean("use-1_8-hitbox-margin", true);
+        validate1_8EntityStatusBits = getBoolean("validate-1_8-entity-status-bits", true);
+        emulateNegativeJumpBoost = getBoolean("emulate-negative-jump-boost", true);
+        ignore1_20_5To1_21_4ClickItems = getBoolean("ignore-1_20_5-1_21_4-click-items", true);
+        emulate26_3BiomeZoom = getBoolean("emulate-26_3-biome-zoom", false);
         sendPlayerDetails = getBoolean("send-player-details", true);
         sendServerDetails = getBoolean("send-server-details", true);
         packetTrackerConfig = loadRateLimitConfig(getSection("packet-limiter"), "%pps", 1);
@@ -448,6 +460,11 @@ public class AbstractViaConfig extends Config implements ViaVersionConfig {
     }
 
     @Override
+    public String getAutoTeamName() {
+        return autoTeamName;
+    }
+
+    @Override
     public boolean shouldRegisterUserConnectionOnJoin() {
         return false;
     }
@@ -623,6 +640,11 @@ public class AbstractViaConfig extends Config implements ViaVersionConfig {
     }
 
     @Override
+    public boolean backupNestedItems() {
+        return backupNestedItems;
+    }
+
+    @Override
     public boolean cancelBlockSounds() {
         return cancelBlockSounds;
     }
@@ -650,6 +672,26 @@ public class AbstractViaConfig extends Config implements ViaVersionConfig {
     @Override
     public boolean use1_8HitboxMargin() {
         return use1_8HitboxMargin;
+    }
+
+    @Override
+    public boolean validate1_8EntityStatusBits() {
+        return validate1_8EntityStatusBits;
+    }
+
+    @Override
+    public boolean emulateNegativeJumpBoost() {
+        return emulateNegativeJumpBoost;
+    }
+
+    @Override
+    public boolean ignore1_20_5To1_21_4ClickItems() {
+        return ignore1_20_5To1_21_4ClickItems;
+    }
+
+    @Override
+    public boolean emulate26_3BiomeZoom() {
+        return emulate26_3BiomeZoom;
     }
 
     @Override
